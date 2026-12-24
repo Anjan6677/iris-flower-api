@@ -30,3 +30,21 @@ def predict(flower: Flower):
     ]]
     result = model.predict(features)[0]
     return {"prediction": flower_names[result]}
+
+
+from transformers import pipeline
+
+sentiment_model = pipeline(
+    "sentiment-analysis",
+    model="distilbert/distilbert-base-uncased-finetuned-sst-2-english",
+)
+
+
+class TextInput(BaseModel):
+    text: str
+
+
+@app.post("/sentiment")
+def sentiment(data: TextInput):
+    result = sentiment_model(data.text)[0]
+    return {"label": result["label"], "score": round(result["score"], 3)}
