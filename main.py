@@ -1,0 +1,32 @@
+import joblib
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI(title="Iris Flower Predictor")
+
+model = joblib.load("iris_model.joblib")
+flower_names = ["setosa", "versicolor", "virginica"]
+
+
+class Flower(BaseModel):
+    sepal_length: float
+    sepal_width: float
+    petal_length: float
+    petal_width: float
+
+
+@app.get("/")
+def home():
+    return {"message": "Iris model API চলছে! /docs এ গিয়ে test করো"}
+
+
+@app.post("/predict")
+def predict(flower: Flower):
+    features = [[
+        flower.sepal_length,
+        flower.sepal_width,
+        flower.petal_length,
+        flower.petal_width,
+    ]]
+    result = model.predict(features)[0]
+    return {"prediction": flower_names[result]}
