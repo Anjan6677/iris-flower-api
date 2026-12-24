@@ -2,7 +2,8 @@
 
 A machine learning model served as a REST API with FastAPI. Send flower
 measurements, get back the predicted iris species: `setosa`, `versicolor`,
-or `virginica`.
+or `virginica`. A second endpoint serves a pretrained Hugging Face
+sentiment model: send English text, get back `POSITIVE` or `NEGATIVE`.
 
 Built by Anjan Halder while learning AI engineering in Bengali — this is
 project 5 of his journey, and his first model served through an API.
@@ -16,6 +17,10 @@ project 5 of his journey, and his first model served through an API.
 2. `main.py` is a FastAPI app that loads the saved model once at startup
    and answers prediction requests. Input is validated with a Pydantic
    model, so wrong data gets a clear 422 error instead of a crash.
+3. `POST /sentiment` uses a pretrained DistilBERT model from Hugging Face
+   (`distilbert-base-uncased-finetuned-sst-2-english`) through the
+   `transformers` pipeline — no training needed, the model downloads on
+   first run. `sentiment_test.py` tries the same model from the terminal.
 
 ## Run it
 
@@ -41,6 +46,20 @@ Response:
 {"prediction": "setosa"}
 ```
 
+Sentiment:
+
+```bash
+curl -X POST http://127.0.0.1:8000/sentiment \
+  -H "Content-Type: application/json" \
+  -d '{"text": "The biryani was amazing!"}'
+```
+
+Response:
+
+```json
+{"label": "POSITIVE", "score": 1}
+```
+
 > Note: if port 8000 is already used by another server on your machine,
 > add `--port 8001` and open http://127.0.0.1:8001/docs instead.
 
@@ -50,6 +69,7 @@ Response:
 - Feature scaling inside a `Pipeline` (no data leakage)
 - Saving and loading a trained model with `joblib`
 - Serving a model with FastAPI (`GET /`, `POST /predict`)
+- Using a pretrained Hugging Face model with `transformers` pipeline (`POST /sentiment`)
 - Request validation with Pydantic `BaseModel`
 - Interactive API docs at `/docs`
 
