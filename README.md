@@ -63,6 +63,17 @@ Response:
 > Note: if port 8000 is already used by another server on your machine,
 > add `--port 8001` and open http://127.0.0.1:8001/docs instead.
 
+## Run with Docker / Podman
+
+```bash
+podman build -t iris-flower-api .
+podman run --rm -p 8001:8000 iris-flower-api
+```
+
+Then open http://127.0.0.1:8001/docs. The model trains during the image
+build; the sentiment model downloads on first container start. The same
+commands work with `docker` instead of `podman`.
+
 ## Concepts practiced
 
 - Train/test split with `stratify`
@@ -72,6 +83,7 @@ Response:
 - Using a pretrained Hugging Face model with `transformers` pipeline (`POST /sentiment`)
 - Request validation with Pydantic `BaseModel`
 - Interactive API docs at `/docs`
+- Packaging the API in a container with a `Dockerfile` (built and run with Podman)
 
 ## Honest note
 
